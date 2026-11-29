@@ -1,27 +1,29 @@
 package de.ollie.dbcomp.comparator;
 
-import de.ollie.dbcomp.comparator.model.actions.AddAutoIncrementChangeActionCRO;
-import de.ollie.dbcomp.model.ColumnCMO;
-import de.ollie.dbcomp.model.TableCMO;
-import de.ollie.dbcomp.model.TypeCMO;
-import org.junit.jupiter.api.Nested;
-import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.extension.ExtendWith;
-import org.mockito.InjectMocks;
-import org.mockito.junit.jupiter.MockitoExtension;
-
-import java.sql.Types;
-
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.sql.Types;
+
+import org.junit.jupiter.api.Nested;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.InjectMocks;
+import org.mockito.junit.jupiter.MockitoExtension;
+
+import de.ollie.dbcomp.comparator.model.actions.AddAutoIncrementChangeActionCRO;
+import de.ollie.dbcomp.model.ColumnCMO;
+import de.ollie.dbcomp.model.TableCMO;
+import de.ollie.dbcomp.model.TypeCMO;
+
 @ExtendWith(MockitoExtension.class)
 class AutoIncrementHelperTest {
 
 	private static final String COLUMN_NAME = "column";
+	private static final String DOMAIN_NAME = "domain";
 	private static final String SCHEMA_NAME = "schema";
 	private static final String TABLE_NAME = "table";
 
@@ -37,7 +39,7 @@ class AutoIncrementHelperTest {
 	}
 
 	private ColumnCMO createColumn(String name, Boolean autoIncrement) {
-		return ColumnCMO.of(name, TypeCMO.of(Types.VARCHAR, 42, 0), autoIncrement, true);
+		return ColumnCMO.of(name, TypeCMO.of(Types.VARCHAR, 42, 0, DOMAIN_NAME), DOMAIN_NAME, autoIncrement, true);
 	}
 
 	@Nested
@@ -45,34 +47,26 @@ class AutoIncrementHelperTest {
 
 		@Test
 		void passANullValueAsTable_throwsAnException() {
-			assertThrows(
-					IllegalArgumentException.class,
+			assertThrows(IllegalArgumentException.class,
 					() -> unitUnderTest.getNecessaryAddAutoIncrementChangeActionsForCreateTable(null, SCHEMA_NAME));
 		}
 
 		@Test
 		void passATableWithoutAAutoIncrementField_returnsAnEmptyArray() {
-			assertEquals(
-					0,
-					unitUnderTest.getNecessaryAddAutoIncrementChangeActionsForCreateTable(
-							createTable(createColumn(false)),
-							"schema").length);
+			assertEquals(0, unitUnderTest.getNecessaryAddAutoIncrementChangeActionsForCreateTable(
+					createTable(createColumn(false)), "schema").length);
 		}
 
 		@Test
 		void passATableWithAnAutoIncrementField_returnsTheCorrectArray() {
 			// Prepare
-			AddAutoIncrementChangeActionCRO[] expected = new AddAutoIncrementChangeActionCRO[]{
-					new AddAutoIncrementChangeActionCRO()
-							.setDataType("VARCHAR")
-							.setColumnName(COLUMN_NAME)
-							.setSchemaName(SCHEMA_NAME)
-							.setStartValue(1).setTableName(TABLE_NAME)
-			};
+			AddAutoIncrementChangeActionCRO[] expected = new AddAutoIncrementChangeActionCRO[] {
+					new AddAutoIncrementChangeActionCRO().setDataType("VARCHAR").setColumnName(COLUMN_NAME)
+							.setSchemaName(SCHEMA_NAME).setStartValue(1).setTableName(TABLE_NAME) };
 			// Run
-			AddAutoIncrementChangeActionCRO[] returned =
-					unitUnderTest.getNecessaryAddAutoIncrementChangeActionsForCreateTable(
-					createTable(createColumn(true)), SCHEMA_NAME);
+			AddAutoIncrementChangeActionCRO[] returned = unitUnderTest
+					.getNecessaryAddAutoIncrementChangeActionsForCreateTable(createTable(createColumn(true)),
+							SCHEMA_NAME);
 			// Check
 			assertArrayEquals(expected, returned);
 		}

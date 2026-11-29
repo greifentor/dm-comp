@@ -30,26 +30,10 @@ public class TableCMOTest {
 		void passAPresentForeignKey_ReturnsFalse() {
 			// Vorbereitung
 			unitUnderTest = TableCMO.of("BASE_TABLE");
-			ForeignKeyCMO fk =
-					ForeignKeyCMO
-							.of(
-									"bla",
-									ForeignKeyMemberCMO
-											.of(
-													unitUnderTest,
-													ColumnCMO
-															.of(
-																	"BASE_COLUMN",
-																	TypeCMO.of(Types.BIGINT, null, null),
-																	false,
-																	false),
-													TableCMO.of("REF_TABLE"),
-													ColumnCMO
-															.of(
-																	"REF_COLUMN",
-																	TypeCMO.of(Types.BIGINT, null, null),
-																	false,
-																	false)));
+			ForeignKeyCMO fk = ForeignKeyCMO.of("bla", ForeignKeyMemberCMO.of(unitUnderTest,
+					ColumnCMO.of("BASE_COLUMN", TypeCMO.of(Types.BIGINT, null, null, null), null, false, false),
+					TableCMO.of("REF_TABLE"),
+					ColumnCMO.of("REF_COLUMN", TypeCMO.of(Types.BIGINT, null, null, null), null, false, false)));
 			unitUnderTest.addForeignKeys(fk);
 			// Ausführung & Prüfung
 			assertTrue(unitUnderTest.hasForeignKey(fk));
@@ -59,47 +43,15 @@ public class TableCMOTest {
 		void passAForeignKeyWithADifferentRefColumn_ReturnsFalse() {
 			// Vorbereitung
 			unitUnderTest = TableCMO.of("BASE_TABLE");
-			ForeignKeyCMO fk0 =
-					ForeignKeyCMO
-							.of(
-									"bla",
-									ForeignKeyMemberCMO
-											.of(
-													unitUnderTest,
-													ColumnCMO
-															.of(
-																	"BASE_COLUMN",
-																	TypeCMO.of(Types.BIGINT, null, null),
-																	false,
-																	false),
-													TableCMO.of("REF_TABLE"),
-													ColumnCMO
-															.of(
-																	"BLA_COLUMN",
-																	TypeCMO.of(Types.BIGINT, null, null),
-																	false,
-																	false)));
+			ForeignKeyCMO fk0 = ForeignKeyCMO.of("bla", ForeignKeyMemberCMO.of(unitUnderTest,
+					ColumnCMO.of("BASE_COLUMN", TypeCMO.of(Types.BIGINT, null, null, null), null, false, false),
+					TableCMO.of("REF_TABLE"),
+					ColumnCMO.of("BLA_COLUMN", TypeCMO.of(Types.BIGINT, null, null, null), null, false, false)));
 			unitUnderTest.addForeignKeys(fk0);
-			ForeignKeyCMO fk1 =
-					ForeignKeyCMO
-							.of(
-									"bla",
-									ForeignKeyMemberCMO
-											.of(
-													unitUnderTest,
-													ColumnCMO
-															.of(
-																	"BASE_COLUMN",
-																	TypeCMO.of(Types.BIGINT, null, null),
-																	false,
-																	false),
-													TableCMO.of("REF_TABLE"),
-													ColumnCMO
-															.of(
-																	"REF_COLUMN",
-																	TypeCMO.of(Types.BIGINT, null, null),
-																	false,
-																	false)));
+			ForeignKeyCMO fk1 = ForeignKeyCMO.of("bla", ForeignKeyMemberCMO.of(unitUnderTest,
+					ColumnCMO.of("BASE_COLUMN", TypeCMO.of(Types.BIGINT, null, null, null), null, false, false),
+					TableCMO.of("REF_TABLE"),
+					ColumnCMO.of("REF_COLUMN", TypeCMO.of(Types.BIGINT, null, null, null), null, false, false)));
 			// Ausführung & Prüfung
 			assertFalse(unitUnderTest.hasForeignKey(fk1));
 		}

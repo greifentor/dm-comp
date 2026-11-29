@@ -39,7 +39,8 @@ import liquibase.resource.FileSystemResourceAccessor;
 import liquibase.resource.ResourceAccessor;
 
 /**
- * A Liquibase model reader, which is able to process Liquibase XML file from the file system.
+ * A Liquibase model reader, which is able to process Liquibase XML file from
+ * the file system.
  *
  * @author Oliver.Lieshoff
  *
@@ -56,7 +57,8 @@ public class LiquibaseFileModelReader {
 	 * Creates a new model reader with the passed parameters.
 	 *
 	 * @param typeConverter A converter for the types.
-	 * @param baseDirectory The directory which contains the base XML file of the model.
+	 * @param baseDirectory The directory which contains the base XML file of the
+	 *                      model.
 	 * @param rootFile      The root file of the Liquibase model.
 	 * @throws IllegalArgumentException Passing null value.
 	 */
@@ -160,13 +162,8 @@ public class LiquibaseFileModelReader {
 	}
 
 	public static ColumnCMO getColumn(TableCMO table, ColumnConfig columnConfig, ImportReport importReport) {
-		return ColumnCMO
-				.of(
-						columnConfig.getName(),
-						getType(columnConfig, importReport),
-						columnConfig.isAutoIncrement(),
-						getNullable(columnConfig)
-		);
+		return ColumnCMO.of(columnConfig.getName(), getType(columnConfig, importReport), columnConfig.getType(),
+				columnConfig.isAutoIncrement(), getNullable(columnConfig));
 	}
 
 	private static boolean getNullable(ColumnConfig columnConfig) {
@@ -177,7 +174,7 @@ public class LiquibaseFileModelReader {
 	// Types or other classes and frameworks).
 	public static TypeCMO getType(ColumnConfig cc, ImportReport importReport) {
 		LiquibaseDataType lbdType = DataTypeFactory.getInstance().fromDescription(cc.getType(), null);
-		TypeCMO type = TypeCMO.of(Types.OTHER, null, null);
+		TypeCMO type = TypeCMO.of(Types.OTHER, null, null, cc.getType());
 		if ("bigint".equalsIgnoreCase(lbdType.getName())) {
 			type.setSqlType(Types.BIGINT);
 		} else if ("blob".equalsIgnoreCase(lbdType.getName())) {
@@ -208,11 +205,13 @@ public class LiquibaseFileModelReader {
 			type.setLength(Integer.valueOf(lbdType.getParameters()[0].toString()));
 			type.setSqlType(Types.VARCHAR);
 		} else {
-			LOG.warn("ignored type: {}", lbdType.getName());
+			LOG.warn("other type: {}", lbdType.getName());
+			type.setSqlType(Types.OTHER);
+			type.setDomainName(lbdType.getName());
 			importReport.addMessages( //
 					new ImportReportMessage() //
 							.setLevel(ImportReportMessageLevel.WARN) //
-							.setMessage(String.format("type ignored: %s", lbdType.getName())) //
+							.setMessage(String.format("other type: %s", lbdType.getName())) //
 			);
 		}
 		return type;

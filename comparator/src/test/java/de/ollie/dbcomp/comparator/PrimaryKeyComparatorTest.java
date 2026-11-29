@@ -29,7 +29,7 @@ public class PrimaryKeyComparatorTest {
 	private static final String COLUMN_NAME2 = "ColumnName2";
 	private static final String SCHEMA_NAME = "SchemaName";
 	private static final String TABLE_NAME = "TableName";
-	private static final TypeCMO TYPE = TypeCMO.of(Types.INTEGER, null, null);
+	private static final TypeCMO TYPE = TypeCMO.of(Types.INTEGER, null, null, null);
 
 	@InjectMocks
 	private PrimaryKeyComparator unitUnderTest;
@@ -48,10 +48,10 @@ public class PrimaryKeyComparatorTest {
 	@Test
 	void passModelsWithEqualTableNoPrimaryKey_ReturnsAnEmptyList() {
 		// Prepare
-		DataModelCMO sourceModel = DataModelCMO
-				.of(SchemaCMO.of(SCHEMA_NAME, TableCMO.of(TABLE_NAME, ColumnCMO.of(COLUMN_NAME, TYPE, false, false))));
-		DataModelCMO targetModel = DataModelCMO
-				.of(SchemaCMO.of(SCHEMA_NAME, TableCMO.of(TABLE_NAME, ColumnCMO.of(COLUMN_NAME, TYPE, false, false))));
+		DataModelCMO sourceModel = DataModelCMO.of(SchemaCMO.of(SCHEMA_NAME,
+				TableCMO.of(TABLE_NAME, ColumnCMO.of(COLUMN_NAME, TYPE, null, false, false))));
+		DataModelCMO targetModel = DataModelCMO.of(SchemaCMO.of(SCHEMA_NAME,
+				TableCMO.of(TABLE_NAME, ColumnCMO.of(COLUMN_NAME, TYPE, null, false, false))));
 		// Run
 		List<ChangeActionCRO> returned = unitUnderTest.compareForPrimaryKeys(sourceModel, targetModel);
 		// Check
@@ -61,22 +61,10 @@ public class PrimaryKeyComparatorTest {
 	@Test
 	void passModelsWithEqualTableWithPrimaryKey_ReturnsAnEmptyList() {
 		// Prepare
-		DataModelCMO sourceModel = DataModelCMO
-				.of(
-						SchemaCMO
-								.of(
-										SCHEMA_NAME,
-										TableCMO
-												.of(TABLE_NAME, ColumnCMO.of(COLUMN_NAME, TYPE, false, false))
-												.addPrimaryKeys(COLUMN_NAME)));
-		DataModelCMO targetModel = DataModelCMO
-				.of(
-						SchemaCMO
-								.of(
-										SCHEMA_NAME,
-										TableCMO
-												.of(TABLE_NAME, ColumnCMO.of(COLUMN_NAME, TYPE, false, false))
-												.addPrimaryKeys(COLUMN_NAME)));
+		DataModelCMO sourceModel = DataModelCMO.of(SchemaCMO.of(SCHEMA_NAME, TableCMO
+				.of(TABLE_NAME, ColumnCMO.of(COLUMN_NAME, TYPE, null, false, false)).addPrimaryKeys(COLUMN_NAME)));
+		DataModelCMO targetModel = DataModelCMO.of(SchemaCMO.of(SCHEMA_NAME, TableCMO
+				.of(TABLE_NAME, ColumnCMO.of(COLUMN_NAME, TYPE, null, false, false)).addPrimaryKeys(COLUMN_NAME)));
 		// Run
 		List<ChangeActionCRO> returned = unitUnderTest.compareForPrimaryKeys(sourceModel, targetModel);
 		// Check
@@ -86,94 +74,54 @@ public class PrimaryKeyComparatorTest {
 	@Test
 	void passModelsSourceHasPrimaryKeyTargetNot_ReturnsAListWithADrop() {
 		// Prepare
-		DataModelCMO sourceModel = DataModelCMO
-				.of(
-						SchemaCMO
-								.of(
-										SCHEMA_NAME,
-										TableCMO
-												.of(TABLE_NAME, ColumnCMO.of(COLUMN_NAME, TYPE, false, false))
-												.addPrimaryKeys(COLUMN_NAME)));
-		DataModelCMO targetModel = DataModelCMO
-				.of(SchemaCMO.of(SCHEMA_NAME, TableCMO.of(TABLE_NAME, ColumnCMO.of(COLUMN_NAME, TYPE, false, false))));
+		DataModelCMO sourceModel = DataModelCMO.of(SchemaCMO.of(SCHEMA_NAME, TableCMO
+				.of(TABLE_NAME, ColumnCMO.of(COLUMN_NAME, TYPE, null, false, false)).addPrimaryKeys(COLUMN_NAME)));
+		DataModelCMO targetModel = DataModelCMO.of(SchemaCMO.of(SCHEMA_NAME,
+				TableCMO.of(TABLE_NAME, ColumnCMO.of(COLUMN_NAME, TYPE, null, false, false))));
 		// Run
 		List<ChangeActionCRO> returned = unitUnderTest.compareForPrimaryKeys(sourceModel, targetModel);
 		// Check
-		assertEquals(
-				Arrays
-						.asList(
-								new DropPrimaryKeyCRO()
-										.setPkMemberNames(Set.of(COLUMN_NAME))
-										.setSchemaName(SCHEMA_NAME)
-										.setTableName(TABLE_NAME)),
-				returned);
+		assertEquals(Arrays.asList(new DropPrimaryKeyCRO().setPkMemberNames(Set.of(COLUMN_NAME))
+				.setSchemaName(SCHEMA_NAME).setTableName(TABLE_NAME)), returned);
 	}
 
 	@Test
 	void passModelsSourceNoPrimaryKeyButTarget_ReturnsAListWithAnAdd() {
 		// Prepare
-		DataModelCMO sourceModel = DataModelCMO
-				.of(SchemaCMO.of(SCHEMA_NAME, TableCMO.of(TABLE_NAME, ColumnCMO.of(COLUMN_NAME, TYPE, false, false))));
-		DataModelCMO targetModel = DataModelCMO
-				.of(
-						SchemaCMO
-								.of(
-										SCHEMA_NAME,
-										TableCMO
-												.of(TABLE_NAME, ColumnCMO.of(COLUMN_NAME, TYPE, false, false))
-												.addPrimaryKeys(COLUMN_NAME)));
+		DataModelCMO sourceModel = DataModelCMO.of(SchemaCMO.of(SCHEMA_NAME,
+				TableCMO.of(TABLE_NAME, ColumnCMO.of(COLUMN_NAME, TYPE, null, false, false))));
+		DataModelCMO targetModel = DataModelCMO.of(SchemaCMO.of(SCHEMA_NAME, TableCMO
+				.of(TABLE_NAME, ColumnCMO.of(COLUMN_NAME, TYPE, null, false, false)).addPrimaryKeys(COLUMN_NAME)));
 		// Run
 		List<ChangeActionCRO> returned = unitUnderTest.compareForPrimaryKeys(sourceModel, targetModel);
 		// Check
-		assertEquals(
-				Arrays
-						.asList(
-								new AddPrimaryKeyCRO()
-										.setPkMemberNames(Set.of(COLUMN_NAME))
-										.setSchemaName(SCHEMA_NAME)
-										.setTableName(TABLE_NAME)),
-				returned);
+		assertEquals(Arrays.asList(new AddPrimaryKeyCRO().setPkMemberNames(Set.of(COLUMN_NAME))
+				.setSchemaName(SCHEMA_NAME).setTableName(TABLE_NAME)), returned);
 	}
 
 	@Test
 	void passModelsSourceAndTargetWithDifferentPrimaryKeys_ReturnsAListWithADropAndAnAdd() {
 		// Prepare
 		DataModelCMO sourceModel = DataModelCMO
-				.of(
-						SchemaCMO
-								.of(
-										SCHEMA_NAME,
-										TableCMO
-												.of(
-														TABLE_NAME,
-														ColumnCMO.of(COLUMN_NAME, TYPE, false, false),
-														ColumnCMO.of(COLUMN_NAME2, TYPE, false, false))
-												.addPrimaryKeys(COLUMN_NAME2)));
+				.of(SchemaCMO
+						.of(SCHEMA_NAME,
+								TableCMO.of(TABLE_NAME, ColumnCMO.of(COLUMN_NAME, TYPE, null, false, false),
+										ColumnCMO.of(COLUMN_NAME2, TYPE, null, false, false))
+										.addPrimaryKeys(COLUMN_NAME2)));
 		DataModelCMO targetModel = DataModelCMO
-				.of(
-						SchemaCMO
-								.of(
-										SCHEMA_NAME,
-										TableCMO
-												.of(
-														TABLE_NAME,
-														ColumnCMO.of(COLUMN_NAME, TYPE, false, false),
-														ColumnCMO.of(COLUMN_NAME2, TYPE, false, false))
-												.addPrimaryKeys(COLUMN_NAME)));
+				.of(SchemaCMO
+						.of(SCHEMA_NAME,
+								TableCMO.of(TABLE_NAME, ColumnCMO.of(COLUMN_NAME, TYPE, null, false, false),
+										ColumnCMO.of(COLUMN_NAME2, TYPE, null, false, false))
+										.addPrimaryKeys(COLUMN_NAME)));
 		// Run
 		List<ChangeActionCRO> returned = unitUnderTest.compareForPrimaryKeys(sourceModel, targetModel);
 		// Check
-		assertEquals(
-				Arrays
-						.asList(
-								new DropPrimaryKeyCRO()
-										.setPkMemberNames(Set.of(COLUMN_NAME2))
-										.setSchemaName(SCHEMA_NAME)
-										.setTableName(TABLE_NAME),
-								new AddPrimaryKeyCRO()
-										.setPkMemberNames(Set.of(COLUMN_NAME))
-										.setSchemaName(SCHEMA_NAME)
-										.setTableName(TABLE_NAME)),
+		assertEquals(Arrays.asList(
+				new DropPrimaryKeyCRO().setPkMemberNames(Set.of(COLUMN_NAME2)).setSchemaName(SCHEMA_NAME)
+						.setTableName(TABLE_NAME),
+				new AddPrimaryKeyCRO().setPkMemberNames(Set.of(COLUMN_NAME)).setSchemaName(SCHEMA_NAME)
+						.setTableName(TABLE_NAME)),
 				returned);
 	}
 

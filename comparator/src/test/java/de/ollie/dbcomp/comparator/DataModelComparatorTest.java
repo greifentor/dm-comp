@@ -1,5 +1,18 @@
 package de.ollie.dbcomp.comparator;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+
+import java.sql.Types;
+import java.util.Set;
+
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Nested;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.InjectMocks;
+import org.mockito.junit.jupiter.MockitoExtension;
+
 import de.ollie.dbcomp.comparator.model.ComparisonResultCRO;
 import de.ollie.dbcomp.comparator.model.actions.AddAutoIncrementChangeActionCRO;
 import de.ollie.dbcomp.comparator.model.actions.AddColumnChangeActionCRO;
@@ -24,18 +37,6 @@ import de.ollie.dbcomp.model.IndexCMO;
 import de.ollie.dbcomp.model.SchemaCMO;
 import de.ollie.dbcomp.model.TableCMO;
 import de.ollie.dbcomp.model.TypeCMO;
-import org.junit.jupiter.api.DisplayName;
-import org.junit.jupiter.api.Nested;
-import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.extension.ExtendWith;
-import org.mockito.InjectMocks;
-import org.mockito.junit.jupiter.MockitoExtension;
-
-import java.sql.Types;
-import java.util.Set;
-
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertThrows;
 
 @ExtendWith(MockitoExtension.class)
 public class DataModelComparatorTest {
@@ -48,7 +49,7 @@ public class DataModelComparatorTest {
 	}
 
 	private static DataModelCMO createModel(String schemeName, TableCMO... tables) {
-		return DataModelCMO.of(new SchemaCMO[]{SchemaCMO.of(schemeName, tables)});
+		return DataModelCMO.of(new SchemaCMO[] { SchemaCMO.of(schemeName, tables) });
 	}
 
 	@DisplayName("Tests of method 'compare(DataModelCMO, DataModelCMO)'.")
@@ -69,8 +70,8 @@ public class DataModelComparatorTest {
 		@DisplayName("Throws an exception if the source model ist passed as a null value.")
 		@Test
 		void passNullValueAsSourceModel_ThrowsAnException() {
-			IllegalArgumentException thrown =
-					assertThrows(IllegalArgumentException.class, () -> unitUnderTest.compare(null, DataModelCMO.of()));
+			IllegalArgumentException thrown = assertThrows(IllegalArgumentException.class,
+					() -> unitUnderTest.compare(null, DataModelCMO.of()));
 			// Check
 			assertEquals("source model cannot be null.", thrown.getMessage());
 		}
@@ -78,8 +79,8 @@ public class DataModelComparatorTest {
 		@DisplayName("Throws an exception if the target model ist passed as a null value.")
 		@Test
 		void passNullValueAsTargetModel_ThrowsAnException() {
-			IllegalArgumentException thrown =
-					assertThrows(IllegalArgumentException.class, () -> unitUnderTest.compare(DataModelCMO.of(), null));
+			IllegalArgumentException thrown = assertThrows(IllegalArgumentException.class,
+					() -> unitUnderTest.compare(DataModelCMO.of(), null));
 			// Check
 			assertEquals("target model cannot be null.", thrown.getMessage());
 		}
@@ -102,22 +103,13 @@ public class DataModelComparatorTest {
 		@Test
 		void passSourceModelWithATableMoreThanTargetModelAndAnAutoIncrement_ReturnsAResultWithACreateTableActionAndAnAddAutoIncrementAction() {
 			// Prepare
-			ComparisonResultCRO expected = new ComparisonResultCRO()
-					.addChangeActions(
-							new CreateTableChangeActionCRO().setSchemaName("public").setTableName("TABLE")
-							                                .addColumns(
-									                                new ColumnDataCRO()
-											                                .setName("ID")
-											                                .setSqlType("BIGINT")
-											                                .setNullable(false)),
-							new AddAutoIncrementChangeActionCRO()
-									.setSchemaName("public")
-									.setTableName("TABLE")
-									.setColumnName("ID")
-									.setDataType("BIGINT")
-									.setStartValue(1));
-			TableCMO sourceTable =
-					TableCMO.of("TABLE", ColumnCMO.of("ID", TypeCMO.of(Types.BIGINT, null, null), true, false));
+			ComparisonResultCRO expected = new ComparisonResultCRO().addChangeActions(
+					new CreateTableChangeActionCRO().setSchemaName("public").setTableName("TABLE")
+							.addColumns(new ColumnDataCRO().setName("ID").setSqlType("BIGINT").setNullable(false)),
+					new AddAutoIncrementChangeActionCRO().setSchemaName("public").setTableName("TABLE")
+							.setColumnName("ID").setDataType("BIGINT").setStartValue(1));
+			TableCMO sourceTable = TableCMO.of("TABLE",
+					ColumnCMO.of("ID", TypeCMO.of(Types.BIGINT, null, null, null), null, true, false));
 			DataModelCMO sourceModel = createModel("public", sourceTable);
 			DataModelCMO targetModel = createModel("public");
 			// Run
@@ -132,15 +124,11 @@ public class DataModelComparatorTest {
 		void passSourceModelWithATableWithColumnsMoreThanTargetModel_ReturnsAResultWithOnlyACreateTableAction() {
 			// Prepare
 			ComparisonResultCRO expected = new ComparisonResultCRO()
-					.addChangeActions(
-							new CreateTableChangeActionCRO()
-									.setSchemaName("public")
-									.setTableName("TABLE")
-									.addColumns(
-											new ColumnDataCRO().setName("ID").setSqlType("BIGINT").setNullable(false))
-									.setPrimaryKeyMemberNames(Set.of("ID")));
-			TableCMO sourceTable =
-					TableCMO.of("TABLE", ColumnCMO.of("ID", TypeCMO.of(Types.BIGINT, null, null), false, false));
+					.addChangeActions(new CreateTableChangeActionCRO().setSchemaName("public").setTableName("TABLE")
+							.addColumns(new ColumnDataCRO().setName("ID").setSqlType("BIGINT").setNullable(false))
+							.setPrimaryKeyMemberNames(Set.of("ID")));
+			TableCMO sourceTable = TableCMO.of("TABLE",
+					ColumnCMO.of("ID", TypeCMO.of(Types.BIGINT, null, null, null), null, false, false));
 			sourceTable.addPrimaryKeys("ID");
 			DataModelCMO sourceModel = createModel("public", sourceTable);
 			DataModelCMO targetModel = createModel("public");
@@ -171,19 +159,10 @@ public class DataModelComparatorTest {
 		void passSourceModelWithATableWithMoreColumnsThanTheTargetModelTable_ReturnsAResultWithAnAddColumnAction() {
 			// Prepare
 			ComparisonResultCRO expected = new ComparisonResultCRO()
-					.addChangeActions(
-							new AddColumnChangeActionCRO()
-									.setSchemaName("public")
-									.setTableName("TABLE")
-									.setColumnName("COLUMN_NAME")
-									.setNotNull(true)
-									.setSqlType("BIGINT"));
-			DataModelCMO sourceModel = createModel(
-					"public",
-					TableCMO
-							.of(
-									"TABLE",
-									ColumnCMO.of("COLUMN_NAME", TypeCMO.of(Types.BIGINT, null, null), null, false)));
+					.addChangeActions(new AddColumnChangeActionCRO().setSchemaName("public").setTableName("TABLE")
+							.setColumnName("COLUMN_NAME").setNotNull(true).setSqlType("BIGINT"));
+			DataModelCMO sourceModel = createModel("public", TableCMO.of("TABLE",
+					ColumnCMO.of("COLUMN_NAME", TypeCMO.of(Types.BIGINT, null, null, null), null, null, false)));
 			DataModelCMO targetModel = createModel("public", TableCMO.of("TABLE"));
 			// Run
 			ComparisonResultCRO returned = unitUnderTest.compare(sourceModel, targetModel);
@@ -196,19 +175,11 @@ public class DataModelComparatorTest {
 		@Test
 		void passSourceModelWithATableWithLessColumnsThanTheTargetModelTable_ReturnsAResultWithADropColumnAction() {
 			// Prepare
-			ComparisonResultCRO expected = new ComparisonResultCRO()
-					.addChangeActions(
-							new DropColumnChangeActionCRO()
-									.setSchemaName("public")
-									.setTableName("TABLE")
-									.setColumnName("COLUMN_NAME"));
+			ComparisonResultCRO expected = new ComparisonResultCRO().addChangeActions(new DropColumnChangeActionCRO()
+					.setSchemaName("public").setTableName("TABLE").setColumnName("COLUMN_NAME"));
 			DataModelCMO sourceModel = createModel("public", TableCMO.of("TABLE"));
-			DataModelCMO targetModel = createModel(
-					"public",
-					TableCMO
-							.of(
-									"TABLE",
-									ColumnCMO.of("COLUMN_NAME", TypeCMO.of(Types.BIGINT, null, null), false, null)));
+			DataModelCMO targetModel = createModel("public", TableCMO.of("TABLE",
+					ColumnCMO.of("COLUMN_NAME", TypeCMO.of(Types.BIGINT, null, null, null), null, false, null)));
 			// Run
 			ComparisonResultCRO returned = unitUnderTest.compare(sourceModel, targetModel);
 			// Check
@@ -221,18 +192,14 @@ public class DataModelComparatorTest {
 		void passSourceModelTableAndTargetModelTableHaveAColumnWithSameNameAndDifferentType_ReturnsAResultWithAModifyDataTypeAction() {
 			// Prepare
 			ComparisonResultCRO expected = new ComparisonResultCRO()
-					.addChangeActions(
-							new ModifyDataTypeCRO()
-									.setSchemaName("public")
-									.setTableName("TABLE")
-									.setColumnName("COLUMN_NAME")
-									.setNewDataType("VARCHAR(20)"));
-			TypeCMO typeVarchar = TypeCMO.of(Types.VARCHAR, 20, null);
-			TypeCMO typeBigint = TypeCMO.of(Types.BIGINT, null, null);
-			DataModelCMO sourceModel =
-					createModel("public", TableCMO.of("TABLE", ColumnCMO.of("COLUMN_NAME", typeVarchar, false, null)));
-			DataModelCMO targetModel =
-					createModel("public", TableCMO.of("TABLE", ColumnCMO.of("COLUMN_NAME", typeBigint, false, null)));
+					.addChangeActions(new ModifyDataTypeCRO().setSchemaName("public").setTableName("TABLE")
+							.setColumnName("COLUMN_NAME").setNewDataType("VARCHAR(20)"));
+			TypeCMO typeVarchar = TypeCMO.of(Types.VARCHAR, 20, null, null);
+			TypeCMO typeBigint = TypeCMO.of(Types.BIGINT, null, null, null);
+			DataModelCMO sourceModel = createModel("public",
+					TableCMO.of("TABLE", ColumnCMO.of("COLUMN_NAME", typeVarchar, null, false, null)));
+			DataModelCMO targetModel = createModel("public",
+					TableCMO.of("TABLE", ColumnCMO.of("COLUMN_NAME", typeBigint, null, false, null)));
 			// Run
 			ComparisonResultCRO returned = unitUnderTest.compare(sourceModel, targetModel);
 			// Check
@@ -244,19 +211,14 @@ public class DataModelComparatorTest {
 		@Test
 		void passSourceModelTableAndTargetModelTableHaveAColumnWithSameNameAndDifferentTypeDate_ReturnsAResultWithAModifyDataTypeAction() {
 			// Prepare
-			ComparisonResultCRO expected = new ComparisonResultCRO()
-					.addChangeActions(
-							new ModifyDataTypeCRO()
-									.setSchemaName("public")
-									.setTableName("TABLE")
-									.setColumnName("COLUMN_NAME")
-									.setNewDataType("DATE"));
-			TypeCMO typeDate = TypeCMO.of(Types.DATE, null, null);
-			TypeCMO typeBigint = TypeCMO.of(Types.BIGINT, null, null);
-			DataModelCMO sourceModel =
-					createModel("public", TableCMO.of("TABLE", ColumnCMO.of("COLUMN_NAME", typeDate, false, null)));
-			DataModelCMO targetModel =
-					createModel("public", TableCMO.of("TABLE", ColumnCMO.of("COLUMN_NAME", typeBigint, false, null)));
+			ComparisonResultCRO expected = new ComparisonResultCRO().addChangeActions(new ModifyDataTypeCRO()
+					.setSchemaName("public").setTableName("TABLE").setColumnName("COLUMN_NAME").setNewDataType("DATE"));
+			TypeCMO typeDate = TypeCMO.of(Types.DATE, null, null, null);
+			TypeCMO typeBigint = TypeCMO.of(Types.BIGINT, null, null, null);
+			DataModelCMO sourceModel = createModel("public",
+					TableCMO.of("TABLE", ColumnCMO.of("COLUMN_NAME", typeDate, null, false, null)));
+			DataModelCMO targetModel = createModel("public",
+					TableCMO.of("TABLE", ColumnCMO.of("COLUMN_NAME", typeBigint, null, false, null)));
 			// Run
 			ComparisonResultCRO returned = unitUnderTest.compare(sourceModel, targetModel);
 			// Check
@@ -268,18 +230,13 @@ public class DataModelComparatorTest {
 		@Test
 		void passSourceModelTableAndTargetModelTableHaveAColumnWithSameNameAndDifferentNullableFlag_ReturnsAResultWithAModifyDataTypeAction() {
 			// Prepare
-			ComparisonResultCRO expected = new ComparisonResultCRO()
-					.addChangeActions(
-							new ModifyNullableCRO()
-									.setSchemaName("public")
-									.setTableName("TABLE")
-									.setColumnName("COLUMN_NAME")
-									.setNewNullable(true));
-			TypeCMO type = TypeCMO.of(Types.VARCHAR, 20, null);
-			DataModelCMO sourceModel =
-					createModel("public", TableCMO.of("TABLE", ColumnCMO.of("COLUMN_NAME", type, false, null)));
-			DataModelCMO targetModel =
-					createModel("public", TableCMO.of("TABLE", ColumnCMO.of("COLUMN_NAME", type, false, false)));
+			ComparisonResultCRO expected = new ComparisonResultCRO().addChangeActions(new ModifyNullableCRO()
+					.setSchemaName("public").setTableName("TABLE").setColumnName("COLUMN_NAME").setNewNullable(true));
+			TypeCMO type = TypeCMO.of(Types.VARCHAR, 20, null, null);
+			DataModelCMO sourceModel = createModel("public",
+					TableCMO.of("TABLE", ColumnCMO.of("COLUMN_NAME", type, null, false, null)));
+			DataModelCMO targetModel = createModel("public",
+					TableCMO.of("TABLE", ColumnCMO.of("COLUMN_NAME", type, null, false, false)));
 			// Run
 			ComparisonResultCRO returned = unitUnderTest.compare(sourceModel, targetModel);
 			// Check
@@ -291,31 +248,22 @@ public class DataModelComparatorTest {
 		@Test
 		void passSourceModelTableHasAForeignKeyLessThanTheTargetModel_ReturnsAResultWithADropForeignKeyAction() {
 			// Prepare
-			ComparisonResultCRO expected = new ComparisonResultCRO()
-					.addChangeActions(
-							new DropForeignKeyCRO()
-									.setSchemaName("public")
-									.setTableName("BASE_TABLE_NAME")
-									.setConstraintName("CONSTRAINT_NAME")
-									.addMembers(
-											new ForeignKeyMemberCRO()
-													.setBaseColumnName("BASE_COLUMN_NAME")
-													.setBaseTableName("BASE_TABLE_NAME")
-													.setReferencedColumnName("REF_COLUMN_NAME")
-													.setReferencedTableName("REF_TABLE_NAME")));
-			TypeCMO type = TypeCMO.of(Types.VARCHAR, 20, null);
-			ColumnCMO baseColumn = ColumnCMO.of("BASE_COLUMN_NAME", type, false, null);
+			ComparisonResultCRO expected = new ComparisonResultCRO().addChangeActions(new DropForeignKeyCRO()
+					.setSchemaName("public").setTableName("BASE_TABLE_NAME").setConstraintName("CONSTRAINT_NAME")
+					.addMembers(new ForeignKeyMemberCRO().setBaseColumnName("BASE_COLUMN_NAME")
+							.setBaseTableName("BASE_TABLE_NAME").setReferencedColumnName("REF_COLUMN_NAME")
+							.setReferencedTableName("REF_TABLE_NAME")));
+			TypeCMO type = TypeCMO.of(Types.VARCHAR, 20, null, null);
+			ColumnCMO baseColumn = ColumnCMO.of("BASE_COLUMN_NAME", type, null, false, null);
 			TableCMO baseTableS = TableCMO.of("BASE_TABLE_NAME", baseColumn);
-			ColumnCMO refColumn = ColumnCMO.of("REF_COLUMN_NAME", type, false, null);
+			ColumnCMO refColumn = ColumnCMO.of("REF_COLUMN_NAME", type, null, false, null);
 			TableCMO refTable = TableCMO.of("REF_TABLE_NAME", refColumn);
 			DataModelCMO sourceModel = createModel("public", baseTableS, refTable);
 			TableCMO baseTableT = TableCMO.of("BASE_TABLE_NAME", baseColumn);
 			DataModelCMO targetModel = createModel("public", baseTableT, refTable);
-			baseTableT
-					.addForeignKeys(
-							ForeignKeyCMO
-									.of("FK", ForeignKeyMemberCMO.of(baseTableT, baseColumn, refTable, refColumn))
-									.setName("CONSTRAINT_NAME"));
+			baseTableT.addForeignKeys(
+					ForeignKeyCMO.of("FK", ForeignKeyMemberCMO.of(baseTableT, baseColumn, refTable, refColumn))
+							.setName("CONSTRAINT_NAME"));
 			// Run
 			ComparisonResultCRO returned = unitUnderTest.compare(sourceModel, targetModel);
 			// Check
@@ -328,28 +276,20 @@ public class DataModelComparatorTest {
 		void passSourceModelTableHasAForeignKeyMoreThanTheTargetModel_ReturnsAResultWithAAddForeignKeyAction() {
 			// Prepare
 			ComparisonResultCRO expected = new ComparisonResultCRO()
-					.addChangeActions(
-							new AddForeignKeyCRO()
-									.setSchemaName("public")
-									.setTableName("BASE_TABLE_NAME")
-									.addMembers(
-											new ForeignKeyMemberCRO()
-													.setBaseColumnName("BASE_COLUMN_NAME")
-													.setBaseTableName("BASE_TABLE_NAME")
-													.setReferencedColumnName("REF_COLUMN_NAME")
-													.setReferencedTableName("REF_TABLE_NAME")));
-			TypeCMO type = TypeCMO.of(Types.VARCHAR, 20, null);
-			ColumnCMO baseColumn = ColumnCMO.of("BASE_COLUMN_NAME", type, false, null);
+					.addChangeActions(new AddForeignKeyCRO().setSchemaName("public").setTableName("BASE_TABLE_NAME")
+							.addMembers(new ForeignKeyMemberCRO().setBaseColumnName("BASE_COLUMN_NAME")
+									.setBaseTableName("BASE_TABLE_NAME").setReferencedColumnName("REF_COLUMN_NAME")
+									.setReferencedTableName("REF_TABLE_NAME")));
+			TypeCMO type = TypeCMO.of(Types.VARCHAR, 20, null, null);
+			ColumnCMO baseColumn = ColumnCMO.of("BASE_COLUMN_NAME", type, null, false, null);
 			TableCMO baseTableS = TableCMO.of("BASE_TABLE_NAME", baseColumn);
-			ColumnCMO refColumn = ColumnCMO.of("REF_COLUMN_NAME", type, false, null);
+			ColumnCMO refColumn = ColumnCMO.of("REF_COLUMN_NAME", type, null, false, null);
 			TableCMO refTable = TableCMO.of("REF_TABLE_NAME", refColumn);
 			DataModelCMO sourceModel = createModel("public", baseTableS, refTable);
 			TableCMO baseTableT = TableCMO.of("BASE_TABLE_NAME", baseColumn);
 			DataModelCMO targetModel = createModel("public", baseTableT, refTable);
-			baseTableS
-					.addForeignKeys(
-							ForeignKeyCMO
-									.of("FK", ForeignKeyMemberCMO.of(baseTableS, baseColumn, refTable, refColumn)));
+			baseTableS.addForeignKeys(
+					ForeignKeyCMO.of("FK", ForeignKeyMemberCMO.of(baseTableS, baseColumn, refTable, refColumn)));
 			// Run
 			ComparisonResultCRO returned = unitUnderTest.compare(sourceModel, targetModel);
 			// Check
@@ -362,15 +302,12 @@ public class DataModelComparatorTest {
 		void passTargetModelTableHasAPrimaryKeyMoreThanTheSourceModel_ReturnsAResultWithADropPrimaryKeyAction() {
 			// Prepare
 			ComparisonResultCRO expected = new ComparisonResultCRO()
-					.addChangeActions(
-							new DropPrimaryKeyCRO()
-									.setSchemaName("public")
-									.setTableName("BASE_TABLE_NAME")
-									.setPkMemberNames(Set.of("BASE_COLUMN_NAME")));
-			TypeCMO type = TypeCMO.of(Types.VARCHAR, 20, null);
-			ColumnCMO baseColumn = ColumnCMO.of("BASE_COLUMN_NAME", type, false, null);
+					.addChangeActions(new DropPrimaryKeyCRO().setSchemaName("public").setTableName("BASE_TABLE_NAME")
+							.setPkMemberNames(Set.of("BASE_COLUMN_NAME")));
+			TypeCMO type = TypeCMO.of(Types.VARCHAR, 20, null, null);
+			ColumnCMO baseColumn = ColumnCMO.of("BASE_COLUMN_NAME", type, null, false, null);
 			TableCMO baseTableS = TableCMO.of("BASE_TABLE_NAME", baseColumn);
-			ColumnCMO refColumn = ColumnCMO.of("REF_COLUMN_NAME", type, false, null);
+			ColumnCMO refColumn = ColumnCMO.of("REF_COLUMN_NAME", type, null, false, null);
 			TableCMO refTable = TableCMO.of("REF_TABLE_NAME", refColumn);
 			DataModelCMO sourceModel = createModel("public", baseTableS, refTable);
 			TableCMO baseTableT = TableCMO.of("BASE_TABLE_NAME", baseColumn);
@@ -388,13 +325,10 @@ public class DataModelComparatorTest {
 		void passTargetModelTableHasAPrimaryKeyLessThanTheSourceModel_ReturnsAResultWithAAddPrimaryKeyAction() {
 			// Prepare
 			ComparisonResultCRO expected = new ComparisonResultCRO()
-					.addChangeActions(
-							new AddPrimaryKeyCRO()
-									.setSchemaName("public")
-									.setTableName("BASE_TABLE_NAME")
-									.setPkMemberNames(Set.of("BASE_COLUMN_NAME")));
-			TypeCMO type = TypeCMO.of(Types.VARCHAR, 20, null);
-			ColumnCMO baseColumn = ColumnCMO.of("BASE_COLUMN_NAME", type, false, null);
+					.addChangeActions(new AddPrimaryKeyCRO().setSchemaName("public").setTableName("BASE_TABLE_NAME")
+							.setPkMemberNames(Set.of("BASE_COLUMN_NAME")));
+			TypeCMO type = TypeCMO.of(Types.VARCHAR, 20, null, null);
+			ColumnCMO baseColumn = ColumnCMO.of("BASE_COLUMN_NAME", type, null, false, null);
 			TableCMO baseTableS = TableCMO.of("BASE_TABLE_NAME", baseColumn);
 			DataModelCMO sourceModel = createModel("public", baseTableS);
 			TableCMO baseTableT = TableCMO.of("BASE_TABLE_NAME", baseColumn);
@@ -410,14 +344,11 @@ public class DataModelComparatorTest {
 		void passTargetModelTableHasAnIndexLessThanTheSourceModel_ReturnsAResultWithAnAddIndexAction() {
 			// Prepare
 			ComparisonResultCRO expected = new ComparisonResultCRO()
-					.addChangeActions(
-							new AddIndexCRO()
-									.setSchemaName("public")
-									.setTableName("BASE_TABLE_NAME")
-									.setIndexName("ix_BASE_TABLE_NAME_BASE_COLUMN_NAME")
-									.setIndexMemberNames(Set.of("BASE_COLUMN_NAME")));
-			TypeCMO type = TypeCMO.of(Types.VARCHAR, 20, null);
-			ColumnCMO baseColumn = ColumnCMO.of("BASE_COLUMN_NAME", type, false, null);
+					.addChangeActions(new AddIndexCRO().setSchemaName("public").setTableName("BASE_TABLE_NAME")
+							.setIndexName("ix_BASE_TABLE_NAME_BASE_COLUMN_NAME")
+							.setIndexMemberNames(Set.of("BASE_COLUMN_NAME")));
+			TypeCMO type = TypeCMO.of(Types.VARCHAR, 20, null, null);
+			ColumnCMO baseColumn = ColumnCMO.of("BASE_COLUMN_NAME", type, null, false, null);
 			TableCMO baseTableS = TableCMO.of("BASE_TABLE_NAME", baseColumn);
 			DataModelCMO sourceModel = createModel("public", baseTableS);
 			TableCMO baseTableT = TableCMO.of("BASE_TABLE_NAME", baseColumn);
@@ -433,14 +364,11 @@ public class DataModelComparatorTest {
 		void passTargetModelTableHasAnIndexMoreThanTheSourceModel_ReturnsAResultWithADropIndexAction() {
 			// Prepare
 			ComparisonResultCRO expected = new ComparisonResultCRO()
-					.addChangeActions(
-							new DropIndexCRO()
-									.setSchemaName("public")
-									.setTableName("BASE_TABLE_NAME")
-									.setIndexName("ix_BASE_TABLE_NAME_BASE_COLUMN_NAME")
-									.setIndexMemberNames(Set.of("BASE_COLUMN_NAME")));
-			TypeCMO type = TypeCMO.of(Types.VARCHAR, 20, null);
-			ColumnCMO baseColumn = ColumnCMO.of("BASE_COLUMN_NAME", type, false, null);
+					.addChangeActions(new DropIndexCRO().setSchemaName("public").setTableName("BASE_TABLE_NAME")
+							.setIndexName("ix_BASE_TABLE_NAME_BASE_COLUMN_NAME")
+							.setIndexMemberNames(Set.of("BASE_COLUMN_NAME")));
+			TypeCMO type = TypeCMO.of(Types.VARCHAR, 20, null, null);
+			ColumnCMO baseColumn = ColumnCMO.of("BASE_COLUMN_NAME", type, null, false, null);
 			TableCMO baseTableS = TableCMO.of("BASE_TABLE_NAME", baseColumn);
 			DataModelCMO sourceModel = createModel("public", baseTableS);
 			TableCMO baseTableT = TableCMO.of("BASE_TABLE_NAME", baseColumn);
@@ -458,28 +386,15 @@ public class DataModelComparatorTest {
 			// Prepare
 			ComparisonResultCRO expected = new ComparisonResultCRO()
 					.addChangeActions(
-							new CreateTableChangeActionCRO()
-									.setSchemaName("public")
-									.setTableName("TABLE")
-									.addColumns(
-											new ColumnDataCRO()
-													.setName("COLUMN_NAME")
-													.setNullable(true)
-													.setSqlType("VARCHAR(200)"),
-											new ColumnDataCRO().setName("ID").setNullable(false).setSqlType("BIGINT")),
-							new AddAutoIncrementChangeActionCRO()
-									.setColumnName("ID")
-									.setDataType("BIGINT")
-									.setSchemaName("public")
-									.setStartValue(1)
-									.setTableName("TABLE"));
-			DataModelCMO sourceModel = createModel(
-					"public",
-					TableCMO
-							.of(
-									"TABLE",
-									ColumnCMO.of("ID", TypeCMO.of(Types.BIGINT, null, null), true, false),
-									ColumnCMO.of("COLUMN_NAME", TypeCMO.of(Types.VARCHAR, 200, null), false, null)));
+							new CreateTableChangeActionCRO().setSchemaName("public").setTableName("TABLE").addColumns(
+									new ColumnDataCRO().setName("COLUMN_NAME").setNullable(true)
+											.setSqlType("VARCHAR(200)"),
+									new ColumnDataCRO().setName("ID").setNullable(false).setSqlType("BIGINT")),
+							new AddAutoIncrementChangeActionCRO().setColumnName("ID").setDataType("BIGINT")
+									.setSchemaName("public").setStartValue(1).setTableName("TABLE"));
+			DataModelCMO sourceModel = createModel("public", TableCMO.of("TABLE",
+					ColumnCMO.of("ID", TypeCMO.of(Types.BIGINT, null, null, null), null, true, false),
+					ColumnCMO.of("COLUMN_NAME", TypeCMO.of(Types.VARCHAR, 200, null, null), null, false, null)));
 			DataModelCMO targetModel = createModel("public");
 			// Run
 			ComparisonResultCRO returned = unitUnderTest.compare(sourceModel, targetModel);

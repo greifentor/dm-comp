@@ -36,28 +36,28 @@ public class SQLTypeComparatorTest {
 
 			@Test
 			void bothPassedWithTheSameType() {
-				TypeCMO type = TypeCMO.of(SQL_TYPE, LENGTH, DECIMAL_PLACE);
+				TypeCMO type = TypeCMO.of(SQL_TYPE, LENGTH, DECIMAL_PLACE, null);
 				assertTrue(unitUnderTest.isEqual(type, type));
 			}
 
 			@Test
 			void bothPassedWithTheEqualType() {
-				TypeCMO type0 = TypeCMO.of(SQL_TYPE, LENGTH, DECIMAL_PLACE);
-				TypeCMO type1 = TypeCMO.of(SQL_TYPE, LENGTH, DECIMAL_PLACE);
+				TypeCMO type0 = TypeCMO.of(SQL_TYPE, LENGTH, DECIMAL_PLACE, null);
+				TypeCMO type1 = TypeCMO.of(SQL_TYPE, LENGTH, DECIMAL_PLACE, null);
 				assertTrue(unitUnderTest.isEqual(type0, type1));
 			}
 
 			@Test
 			void bothPassedWithTheEqualTypeBothLengthAreNull() {
-				TypeCMO type0 = TypeCMO.of(SQL_TYPE, null, DECIMAL_PLACE);
-				TypeCMO type1 = TypeCMO.of(SQL_TYPE, null, DECIMAL_PLACE);
+				TypeCMO type0 = TypeCMO.of(SQL_TYPE, null, DECIMAL_PLACE, null);
+				TypeCMO type1 = TypeCMO.of(SQL_TYPE, null, DECIMAL_PLACE, null);
 				assertTrue(unitUnderTest.isEqual(type0, type1));
 			}
 
 			@Test
 			void bothPassedWithOneDecimalAndOneNumericType() {
-				TypeCMO type0 = TypeCMO.of(Types.DECIMAL, LENGTH, DECIMAL_PLACE);
-				TypeCMO type1 = TypeCMO.of(Types.NUMERIC, LENGTH, DECIMAL_PLACE);
+				TypeCMO type0 = TypeCMO.of(Types.DECIMAL, LENGTH, DECIMAL_PLACE, null);
+				TypeCMO type1 = TypeCMO.of(Types.NUMERIC, LENGTH, DECIMAL_PLACE, null);
 				assertTrue(unitUnderTest.isEqual(type0, type1));
 			}
 
@@ -68,48 +68,48 @@ public class SQLTypeComparatorTest {
 
 			@Test
 			void passedANullValueAFirstValue() {
-				TypeCMO type = TypeCMO.of(SQL_TYPE, LENGTH, DECIMAL_PLACE);
+				TypeCMO type = TypeCMO.of(SQL_TYPE, LENGTH, DECIMAL_PLACE, null);
 				assertFalse(unitUnderTest.isEqual(null, type));
 			}
 
 			@Test
 			void passedANullValueASecondValue() {
-				TypeCMO type = TypeCMO.of(SQL_TYPE, LENGTH, DECIMAL_PLACE);
+				TypeCMO type = TypeCMO.of(SQL_TYPE, LENGTH, DECIMAL_PLACE, null);
 				assertFalse(unitUnderTest.isEqual(type, null));
 			}
 
 			@Test
 			void differenceInDecimalPlace() {
-				TypeCMO type0 = TypeCMO.of(SQL_TYPE, LENGTH, DECIMAL_PLACE);
-				TypeCMO type1 = TypeCMO.of(SQL_TYPE, LENGTH, DECIMAL_PLACE + 1);
+				TypeCMO type0 = TypeCMO.of(SQL_TYPE, LENGTH, DECIMAL_PLACE, null);
+				TypeCMO type1 = TypeCMO.of(SQL_TYPE, LENGTH, DECIMAL_PLACE + 1, null);
 				assertFalse(unitUnderTest.isEqual(type0, type1));
 			}
 
 			@Test
 			void differenceInDecimalPlaceOneIsNull() {
-				TypeCMO type0 = TypeCMO.of(SQL_TYPE, LENGTH, null);
-				TypeCMO type1 = TypeCMO.of(SQL_TYPE, LENGTH, DECIMAL_PLACE);
+				TypeCMO type0 = TypeCMO.of(SQL_TYPE, LENGTH, null, null);
+				TypeCMO type1 = TypeCMO.of(SQL_TYPE, LENGTH, DECIMAL_PLACE, null);
 				assertFalse(unitUnderTest.isEqual(type0, type1));
 			}
 
 			@Test
 			void differenceInLength() {
-				TypeCMO type0 = TypeCMO.of(SQL_TYPE, LENGTH, DECIMAL_PLACE);
-				TypeCMO type1 = TypeCMO.of(SQL_TYPE, LENGTH + 1, DECIMAL_PLACE);
+				TypeCMO type0 = TypeCMO.of(SQL_TYPE, LENGTH, DECIMAL_PLACE, null);
+				TypeCMO type1 = TypeCMO.of(SQL_TYPE, LENGTH + 1, DECIMAL_PLACE, null);
 				assertFalse(unitUnderTest.isEqual(type0, type1));
 			}
 
 			@Test
 			void differenceInLengthOneIsNull() {
-				TypeCMO type0 = TypeCMO.of(SQL_TYPE, null, DECIMAL_PLACE);
-				TypeCMO type1 = TypeCMO.of(SQL_TYPE, LENGTH, DECIMAL_PLACE);
+				TypeCMO type0 = TypeCMO.of(SQL_TYPE, null, DECIMAL_PLACE, null);
+				TypeCMO type1 = TypeCMO.of(SQL_TYPE, LENGTH, DECIMAL_PLACE, null);
 				assertFalse(unitUnderTest.isEqual(type0, type1));
 			}
 
 			@Test
 			void differenceInSQLType() {
-				TypeCMO type0 = TypeCMO.of(Types.ARRAY, LENGTH, DECIMAL_PLACE);
-				TypeCMO type1 = TypeCMO.of(Types.BIGINT, LENGTH, DECIMAL_PLACE);
+				TypeCMO type0 = TypeCMO.of(Types.ARRAY, LENGTH, DECIMAL_PLACE, null);
+				TypeCMO type1 = TypeCMO.of(Types.BIGINT, LENGTH, DECIMAL_PLACE, null);
 				assertFalse(unitUnderTest.isEqual(type0, type1));
 			}
 

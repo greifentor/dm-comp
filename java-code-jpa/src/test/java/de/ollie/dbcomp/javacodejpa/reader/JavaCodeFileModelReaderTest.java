@@ -25,8 +25,7 @@ import de.ollie.dbcomp.report.ImportReport;
 public class JavaCodeFileModelReaderTest {
 
 	@Spy
-	private FieldDeclarationToColumnCMOConverter fieldDeclarationToColumnCMOConverter =
-			new FieldDeclarationToColumnCMOConverter();
+	private FieldDeclarationToColumnCMOConverter fieldDeclarationToColumnCMOConverter = new FieldDeclarationToColumnCMOConverter();
 
 	@InjectMocks
 	private JavaCodeFileModelReader unitUnderTest;
@@ -65,16 +64,12 @@ public class JavaCodeFileModelReaderTest {
 		@Test
 		void readsTableInformationWithIncludingColumnsFromASourceCodeFile() throws Exception {
 			// Prepare
-			ReaderResult expected =
-					createReaderResult(
-							TableCMO
-									.of("AClassWithColumns")
-									.addColumns(
-											ColumnCMO.of("id", TypeCMO.of(Types.BIGINT, null, null), false, false),
-											ColumnCMO.of("count", TypeCMO.of(Types.INTEGER, null, null), false, false),
-											ColumnCMO.of("name", TypeCMO.of(Types.VARCHAR, 255, null), false, false),
-											ColumnCMO.of("title", TypeCMO.of(Types.VARCHAR, 255, null), false, null)))
-													.setImportReport(new ImportReport());
+			ReaderResult expected = createReaderResult(TableCMO.of("AClassWithColumns").addColumns(
+					ColumnCMO.of("id", TypeCMO.of(Types.BIGINT, null, null, "long"), "long", false, false),
+					ColumnCMO.of("count", TypeCMO.of(Types.INTEGER, null, null, "int"), "int", false, false),
+					ColumnCMO.of("name", TypeCMO.of(Types.VARCHAR, 255, null, "String"), "String", false, false),
+					ColumnCMO.of("title", TypeCMO.of(Types.VARCHAR, 255, null, "String"), "String", false, null)))
+					.setImportReport(new ImportReport());
 			// Run
 			ReaderResult returned = unitUnderTest.read("src/test/resources/jpa/AClassWithColumns.java");
 			// Check

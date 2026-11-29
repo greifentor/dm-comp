@@ -26,7 +26,7 @@ public class FieldDeclarationToColumnCMOConverterTest {
 	private static final String NAME = "name";
 	private static final int SQL_TYPE = Types.BIGINT;
 
-	private static final TypeCMO TYPE = TypeCMO.of(SQL_TYPE, null, null);
+	private static final TypeCMO TYPE = TypeCMO.of(SQL_TYPE, null, null, "long");
 
 	@InjectMocks
 	private FieldDeclarationToColumnCMOConverter unitUnderTest;
@@ -41,7 +41,7 @@ public class FieldDeclarationToColumnCMOConverterTest {
 	@Test
 	void passCorrectFieldDeclarationSimpleLong_ReturnsAMatchingColumnCMO() {
 		// Vorbereitung
-		ColumnCMO expected = ColumnCMO.of(NAME, TYPE, false, false);
+		ColumnCMO expected = ColumnCMO.of(NAME, TYPE, "long", false, false);
 		FieldDeclaration field = new FieldDeclaration().setName(NAME).setType("long");
 		// Ausführung
 		ColumnCMO returned = unitUnderTest.convert(field);
@@ -53,7 +53,7 @@ public class FieldDeclarationToColumnCMOConverterTest {
 	@Test
 	void passCorrectFieldDeclarationSimpleInt_ReturnsAMatchingColumnCMO() {
 		// Vorbereitung
-		ColumnCMO expected = ColumnCMO.of(NAME, TypeCMO.of(Types.INTEGER, null, null), false, false);
+		ColumnCMO expected = ColumnCMO.of(NAME, TypeCMO.of(Types.INTEGER, null, null, "int"), "int", false, false);
 		FieldDeclaration field = new FieldDeclaration().setName(NAME).setType("int");
 		// Ausführung
 		ColumnCMO returned = unitUnderTest.convert(field);
@@ -65,7 +65,7 @@ public class FieldDeclarationToColumnCMOConverterTest {
 	@Test
 	void passCorrectFieldDeclarationString_ReturnsAMatchingColumnCMO() {
 		// Vorbereitung
-		ColumnCMO expected = ColumnCMO.of(NAME, TypeCMO.of(Types.VARCHAR, 255, null), false, null);
+		ColumnCMO expected = ColumnCMO.of(NAME, TypeCMO.of(Types.VARCHAR, 255, null, "String"), "String", false, null);
 		FieldDeclaration field = new FieldDeclaration().setName(NAME).setType("String");
 		// Ausführung
 		ColumnCMO returned = unitUnderTest.convert(field);
@@ -77,16 +77,10 @@ public class FieldDeclarationToColumnCMOConverterTest {
 	@Test
 	void passCorrectFieldDeclarationWithColumnAnnotationAndSetName_ReturnsAMatchingColumnCMO() {
 		// Vorbereitung
-		ColumnCMO expected = ColumnCMO.of(NAME, TypeCMO.of(Types.VARCHAR, 255, null), false, null);
-		FieldDeclaration field =
-				new FieldDeclaration()
-						.setName(NAME + 1)
-						.setType("String")
-						.addAnnotations(
-								new Annotation()
-										.setName("Column")
-										.addElementValues(
-												new ElementValuePair().setKey("name").setValue("\"" + NAME + "\"")));
+		ColumnCMO expected = ColumnCMO.of(NAME, TypeCMO.of(Types.VARCHAR, 255, null, "String"), "String", false, null);
+		FieldDeclaration field = new FieldDeclaration().setName(NAME + 1).setType("String")
+				.addAnnotations(new Annotation().setName("Column")
+						.addElementValues(new ElementValuePair().setKey("name").setValue("\"" + NAME + "\"")));
 		// Ausführung
 		ColumnCMO returned = unitUnderTest.convert(field);
 		// Prüfung
@@ -109,11 +103,8 @@ public class FieldDeclarationToColumnCMOConverterTest {
 	@Test
 	void passFieldDeclarationWithNotNullAnnotation_ReturnsAMatchingNotNullableColumnCMO() {
 		// Vorbereitung
-		FieldDeclaration field =
-				new FieldDeclaration()
-						.setName(NAME)
-						.setType("String")
-						.addAnnotations(new Annotation().setName("NotNull"));
+		FieldDeclaration field = new FieldDeclaration().setName(NAME).setType("String")
+				.addAnnotations(new Annotation().setName("NotNull"));
 		// Ausführung
 		ColumnCMO returned = unitUnderTest.convert(field);
 		// Prüfung

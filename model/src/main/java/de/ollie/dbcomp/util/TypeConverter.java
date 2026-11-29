@@ -1,9 +1,9 @@
 package de.ollie.dbcomp.util;
 
-import de.ollie.dbcomp.model.TypeCMO;
-
 import java.sql.Types;
 import java.util.Set;
+
+import de.ollie.dbcomp.model.TypeCMO;
 
 /**
  * A converter for Types to DBType and vice versa.
@@ -103,8 +103,8 @@ public class TypeConverter {
 		throw new IllegalArgumentException("there is no mapping for data type value: " + dataType);
 	}
 
-	private static final Set<String> JAVA_SIMPLE_TYPE_NAMES =
-			Set.of("boolean", "byte", "char", "double", "float", "int", "long", "short");
+	private static final Set<String> JAVA_SIMPLE_TYPE_NAMES = Set.of("boolean", "byte", "char", "double", "float",
+			"int", "long", "short");
 
 	/**
 	 * Checks the passed type name if it is the name of a simple type.
@@ -116,23 +116,11 @@ public class TypeConverter {
 		return (typeName != null) && JAVA_SIMPLE_TYPE_NAMES.contains(typeName);
 	}
 
-	/**
-	 * Returns a string for the passed type object.
-	 *
-	 * @param type The type object whose string repesentation is to return.
-	 * @return The string for the passed type object.
-	 */
-	public String getSQLType(TypeCMO type) {
-		return getSQLType(type, true);
+	public String getSQLType(TypeCMO type, String domainName) {
+		return getSQLType(type, true, domainName);
 	}
-		/**
-		 * Returns a string for the passed type object.
-		 *
-		 * @param type The type object whose string repesentation is to return.
-		 * @param showLengthAndPrecision Set this flag to show length and precision in the type name.
-		 * @return The string for the passed type object.
-		 */
-		public String getSQLType(TypeCMO type, boolean showLengthAndPrecision) {
+
+	public String getSQLType(TypeCMO type, boolean showLengthAndPrecision, String domainName) {
 		if (type.getSqlType() == Types.BIGINT) {
 			return "BIGINT";
 		} else if (type.getSqlType() == Types.BINARY) {
@@ -146,7 +134,8 @@ public class TypeConverter {
 		} else if (type.getSqlType() == Types.DATE) {
 			return "DATE";
 		} else if (type.getSqlType() == Types.DECIMAL) {
-			return "DECIMAL" + (showLengthAndPrecision ? "(" + type.getLength() + ", " + type.getDecimalPlace() + ")" : "");
+			return "DECIMAL"
+					+ (showLengthAndPrecision ? "(" + type.getLength() + ", " + type.getDecimalPlace() + ")" : "");
 		} else if (type.getSqlType() == Types.DOUBLE) {
 			return "DOUBLE";
 		} else if (type.getSqlType() == Types.FLOAT) {
@@ -156,7 +145,10 @@ public class TypeConverter {
 		} else if (type.getSqlType() == Types.LONGVARCHAR) {
 			return "LONGVARCHAR";
 		} else if (type.getSqlType() == Types.NUMERIC) {
-			return "NUMERIC" + (showLengthAndPrecision ? "(" + type.getLength() + ", " + type.getDecimalPlace() + ")" : "");
+			return "NUMERIC"
+					+ (showLengthAndPrecision ? "(" + type.getLength() + ", " + type.getDecimalPlace() + ")" : "");
+		} else if (type.getSqlType() == Types.OTHER) {
+			return domainName != null ? domainName : "OTHER";
 		} else if (type.getSqlType() == Types.SMALLINT) {
 			return "SMALLINT";
 		} else if (type.getSqlType() == Types.TIME) {

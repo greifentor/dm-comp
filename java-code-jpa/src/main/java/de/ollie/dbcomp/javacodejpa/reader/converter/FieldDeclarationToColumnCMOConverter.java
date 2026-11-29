@@ -16,26 +16,23 @@ public class FieldDeclarationToColumnCMOConverter {
 		if (field == null) {
 			return null;
 		}
-		return ColumnCMO.of(getName(field), getType(field.getType()), false, getNullable(field));
+		return ColumnCMO.of(getName(field), getType(field.getType()), field.getType(), false, getNullable(field));
 	}
 
 	private String getName(FieldDeclaration field) {
-		return field
-				.getAnnotations()
-				.stream()
+		return field.getAnnotations().stream()
 				.filter(annotation -> annotation.getName().equals("Column") && annotation.hasElementWithKey("name"))
-				.findFirst()
-				.map(annotation -> Cutter.cutQuotes(annotation.getElementValues().get("name")))
+				.findFirst().map(annotation -> Cutter.cutQuotes(annotation.getElementValues().get("name")))
 				.orElse(field.getName());
 	}
 
 	private TypeCMO getType(String typeName) {
 		if (typeName.equals("String")) {
-			return TypeCMO.of(Types.VARCHAR, 255, null);
+			return TypeCMO.of(Types.VARCHAR, 255, null, typeName);
 		} else if (typeName.equals("int")) {
-			return TypeCMO.of(Types.INTEGER, null, null);
+			return TypeCMO.of(Types.INTEGER, null, null, typeName);
 		}
-		return TypeCMO.of(Types.BIGINT, null, null);
+		return TypeCMO.of(Types.BIGINT, null, null, typeName);
 	}
 
 	private boolean getNullable(FieldDeclaration field) {
